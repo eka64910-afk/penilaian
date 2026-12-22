@@ -18,20 +18,21 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      overflow: hidden;
-      padding: 20px;
+      min-height: 100dvh;
+      overflow-x: clip;
+      padding: 16px;
     }
 
     .card {
       background: #fffdf9;
       border-radius: 20px;
-      padding: 36px 28px;
+      padding: clamp(24px, 5vw, 36px) clamp(20px, 5vw, 28px);
       max-width: 420px;
       width: 100%;
       text-align: center;
       box-shadow: 0 12px 35px rgba(61, 44, 40, 0.08);
       position: relative;
+      z-index: 1;
     }
 
     .step {
@@ -49,11 +50,11 @@
     }
 
     .photo {
-      width: 180px;
-      height: 180px;
+      width: clamp(140px, 42vw, 180px);
+      height: clamp(140px, 42vw, 180px);
       object-fit: cover;
       border-radius: 16px;
-      margin: 0 auto 22px;
+      margin: 0 auto 20px;
       display: block;
       background: #eee;
       border: 3px solid #f0e6da;
@@ -69,7 +70,7 @@
     }
 
     h1 {
-      font-size: 32px;
+      font-size: clamp(24px, 6vw, 32px);
       line-height: 1.2;
       margin-bottom: 24px;
       font-weight: normal;
@@ -83,24 +84,31 @@
     .btn-group {
       display: flex;
       justify-content: center;
-      gap: 16px;
+      align-items: center;
+      gap: 14px;
       position: relative;
       min-height: 48px;
+      flex-wrap: nowrap;
     }
 
     button {
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 15px;
-      padding: 12px 28px;
+      padding: 12px 24px;
       border-radius: 10px;
       border: none;
       cursor: pointer;
       transition: transform 0.15s ease, background 0.2s ease;
+      white-space: nowrap;
     }
 
     .btn-primary {
       background-color: #a45c63;
       color: #fff;
+      min-width: 110px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
     }
 
     .btn-primary:hover {
@@ -111,8 +119,11 @@
     .btn-runaway {
       background-color: #ede6dc;
       color: #5c4944;
+      min-width: 110px;
+      flex-shrink: 0;
       position: relative;
-      z-index: 10;
+      z-index: 20;
+      touch-action: none;
     }
 
     .option-list {
@@ -127,6 +138,7 @@
       color: #3d2c28;
       border: 1px solid #e2d8cc;
       padding: 14px;
+      white-space: normal;
     }
 
     .btn-option:hover {
@@ -171,8 +183,11 @@
       <img class="photo" src="images_1.jpeg" alt="Foto">
       <h1>ganteng gak <span>menurut kamu</span></h1>
       <div class="btn-group">
-        <button class="btn-primary" onclick="goTo('step-2')">IYA</button>
-        <button class="btn-runaway" id="runaway-btn" onmouseover="moveButton()" ontouchstart="moveButton(); return false;" onclick="moveButton()">TIDAK</button>
+        <button class="btn-primary" id="yes-btn" onclick="goTo('step-2')">IYA</button>
+        <button class="btn-runaway" id="runaway-btn"
+          onpointerenter="moveButton()"
+          ontouchstart="event.preventDefault(); moveButton();"
+          onclick="event.preventDefault(); moveButton();">TIDAK</button>
       </div>
     </div>
 
@@ -226,27 +241,77 @@
       document.getElementById(stepId).classList.add('active');
 
       const btn = document.getElementById('runaway-btn');
-      if (stepId === 'step-1' && btn) {
-        btn.style.position = 'relative';
-        btn.style.left = '';
-        btn.style.top = '';
+      if (btn) {
+        if (stepId === 'step-1') {
+          btn.style.position = 'relative';
+          btn.style.left = '';
+          btn.style.top = '';
+          btn.style.width = '';
+        } else {
+          btn.style.position = 'relative';
+          btn.style.left = '';
+          btn.style.top = '';
+        }
       }
+    }
+
+    function overlaps(ax, ay, aw, ah, bx, by, bw, bh, pad = 16) {
+      return !(
+        ax + aw + pad < bx ||
+        ax - pad > bx + bw ||
+        ay + ah + pad < by ||
+        ay - pad > by + bh
+      );
     }
 
     function moveButton() {
       const btn = document.getElementById('runaway-btn');
+      const yesBtn = document.getElementById('yes-btn');
+      if (!btn) return;
+
+      const margin = 16;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const bw = btn.offsetWidth || 110;
+      const bh = btn.offsetHeight || 44;
+
+      const maxX = Math.max(margin, vw - bw - margin);
+      const maxY = Math.max(margin, vh - bh - margin);
+
+      const yesRect = yesBtn ? yesBtn.getBoundingClientRect() : null;
+
       btn.style.position = 'fixed';
+      btn.style.width = bw + 'px';
 
-      const maxX = window.innerWidth - btn.offsetWidth - 20;
-      const maxY = window.innerHeight - btn.offsetHeight - 20;
+      let randomX = margin;
+      let randomY = margin;
 
-      const randomX = Math.max(10, Math.floor(Math.random() * maxX));
-      const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+      for (let i = 0; i < 25; i++) {
+        const candidateX = Math.floor(margin + Math.random() * Math.max(1, maxX - margin));
+        const candidateY = Math.floor(margin + Math.random() * Math.max(1, maxY - margin));
+
+        const hitsYes = yesRect && overlaps(
+          candidateX, candidateY, bw, bh,
+          yesRect.left, yesRect.top, yesRect.width, yesRect.height, 24
+        );
+
+        if (!hitsYes) {
+          randomX = candidateX;
+          randomY = candidateY;
+          break;
+        }
+      }
 
       btn.style.left = randomX + 'px';
       btn.style.top = randomY + 'px';
     }
-  </script>
 
+    window.addEventListener('resize', () => {
+      const btn = document.getElementById('runaway-btn');
+      if (btn && btn.style.position === 'fixed') {
+        moveButton();
+      }
+    });
+  </script>
 </body>
 </html>
