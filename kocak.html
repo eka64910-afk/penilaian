@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siapa yang masak malam ini?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background-color: #f6f1ea;
+      color: #3d2c28;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fffdf9;
+      border-radius: 20px;
+      padding: 36px 28px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(61, 44, 40, 0.08);
+      position: relative;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .photo {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin: 0 auto 22px;
+      display: block;
+      background: #eee;
+      border: 3px solid #f0e6da;
+    }
+
+    .subtitle {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #9e8a84;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      margin-bottom: 24px;
+      font-weight: normal;
+    }
+
+    h1 span {
+      color: #a45c63;
+      font-style: italic;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      position: relative;
+      min-height: 48px;
+    }
+
+    button {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      padding: 12px 28px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: #a45c63;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: #8c4b52;
+      transform: scale(1.04);
+    }
+
+    .btn-runaway {
+      background-color: #ede6dc;
+      color: #5c4944;
+      position: relative;
+      z-index: 10;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-option {
+      width: 100%;
+      background: #f6f1ea;
+      color: #3d2c28;
+      border: 1px solid #e2d8cc;
+      padding: 14px;
+    }
+
+    .btn-option:hover {
+      background: #ede4d8;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: #e8dfd3;
+      color: #5c4944;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin: 14px 0 20px;
+    }
+
+    .details {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #6b5650;
+      background: #f9f5ef;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- HALAMAN 1 -->
+    <div class="step active" id="step-1">
+      <img class="photo" src="https://placehold.co/300x300/ede6dc/3d2c28?text=Foto+Kamu" alt="Foto">
+      <h1>Siapa yang masak <span>malam ini?</span></h1>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="goTo('step-2')">Aku</button>
+        <button class="btn-runaway" id="runaway-btn" onmouseover="moveButton()" onclick="moveButton()">Kamu</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN 2: PERTANYAAN 1 -->
+    <div class="step" id="step-2">
+      <p class="subtitle">Pertanyaan 1 dari 2</p>
+      <img class="photo" src="https://placehold.co/300x300/ede6dc/3d2c28?text=Laper+Nih" alt="Foto">
+      <h1>Makan <span>apa?</span></h1>
+      <div class="option-list">
+        <button class="btn-option" onclick="goTo('step-3')">Pasta / Nasi Goreng</button>
+        <button class="btn-option" onclick="goTo('step-wrong')">Indomie kuah aja</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN JAWABAN SALAH -->
+    <div class="step" id="step-wrong">
+      <img class="photo" src="https://placehold.co/300x300/a45c63/ffffff?text=Yakin+Nih%3F" alt="Foto">
+      <h1>Jawaban salah!</h1>
+      <button class="btn-primary" onclick="goTo('step-2')">Coba lagi</button>
+    </div>
+
+    <!-- HALAMAN 3: PERTANYAAN 2 -->
+    <div class="step" id="step-3">
+      <p class="subtitle">Pertanyaan 2 dari 2</p>
+      <img class="photo" src="https://placehold.co/300x300/ede6dc/3d2c28?text=Dessert%3F" alt="Foto">
+      <h1>Terus <span>dessert</span>-nya?</h1>
+      <div class="option-list">
+        <button class="btn-option" onclick="goTo('step-final')">Es krim / Brownies</button>
+        <button class="btn-option" onclick="goTo('step-final')">Kamu yang traktir 😉</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN 4: HASIL AKHIR -->
+    <div class="step" id="step-final">
+      <img class="photo" src="https://placehold.co/300x300/ede6dc/3d2c28?text=Deal+Ya!" alt="Foto">
+      <h1>Fix deal!</h1>
+      <p>Kamu yang masak. <span>Aku yang makan.</span></p>
+      <div class="badge">Jadwal makan: dikonfirmasi</div>
+      <div class="details">
+        <strong>Malam ini — 20.00 WIB</strong><br>
+        Lokasi: Tempat biasa<br>
+        Dress code: Baju santai
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goTo(stepId) {
+      document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+      document.getElementById(stepId).classList.add('active');
+    }
+
+    function moveButton() {
+      const btn = document.getElementById('runaway-btn');
+      btn.style.position = 'fixed';
+
+      const maxX = window.innerWidth - btn.offsetWidth - 20;
+      const maxY = window.innerHeight - btn.offsetHeight - 20;
+
+      const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+
+      btn.style.left = randomX + 'px';
+      btn.style.top = randomY + 'px';
+    }
+  </script>
+
+</body>
+</html>
