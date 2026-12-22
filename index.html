@@ -156,6 +156,11 @@
       border-radius: 12px;
       margin-top: 12px;
     }
+
+    .btn-reset {
+      margin-top: 18px;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
@@ -167,7 +172,7 @@
       <h1>Siapa yang masak <span>malam ini?</span></h1>
       <div class="btn-group">
         <button class="btn-primary" onclick="goTo('step-2')">Aku</button>
-        <button class="btn-runaway" id="runaway-btn" onmouseover="moveButton()" onclick="moveButton()">Kamu</button>
+        <button class="btn-runaway" id="runaway-btn" onmouseover="moveButton()" ontouchstart="moveButton(); return false;" onclick="moveButton()">Kamu</button>
       </div>
     </div>
 
@@ -211,6 +216,7 @@
         Lokasi: Tempat biasa<br>
         Dress code: Baju santai
       </div>
+      <button class="btn-primary btn-reset" onclick="goTo('step-1')">Ulangi</button>
     </div>
   </div>
 
@@ -218,6 +224,13 @@
     function goTo(stepId) {
       document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
       document.getElementById(stepId).classList.add('active');
+
+      const btn = document.getElementById('runaway-btn');
+      if (stepId === 'step-1' && btn) {
+        btn.style.position = 'relative';
+        btn.style.left = '';
+        btn.style.top = '';
+      }
     }
 
     function moveButton() {
